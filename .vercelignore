@@ -1,0 +1,9 @@
+# Keep internal and development files out of the public deployment.
+*.md
+.env*
+.gitignore
+.vscode
+.claude
+.DS_Store
+scripts
+test

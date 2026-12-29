@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <script src="./support.js"></script>
 <script src="./od-nav.js" defer></script>
+<script src="./od-forms.js" defer></script>
 </head>
 <body>
 <x-dc>
@@ -221,36 +222,37 @@
         <div style="display: flex; justify-content: flex-end; padding-bottom: 10px;">
           <button type="button" data-cn-toggle="" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.14em; text-transform: uppercase; background: transparent; color: rgba(247,244,237,0.7); border: 1px solid rgba(247,244,237,0.28); border-radius: 999px; padding: 0 16px; min-height: 40px; cursor: pointer;">Try the conversation</button>
         </div>
-        <form data-cn-form="" onSubmit="{{ onSubmit }}" style="display: flex; flex-direction: column; gap: 18px; min-width: 0; border: 1px solid rgba(247,244,237,0.28); background: rgba(10,13,20,0.32); padding: clamp(22px, 3vw, 34px);">
+        <form data-cn-form="" onSubmit="{{ onSubmit }}" onInput="{{ onEdit }}" style="display: flex; flex-direction: column; gap: 18px; min-width: 0; border: 1px solid rgba(247,244,237,0.28); background: rgba(10,13,20,0.32); padding: clamp(22px, 3vw, 34px);">
+          <input type="text" name="od_check" value="" readonly="readonly" tabindex="-1" autocomplete="off" aria-hidden="true" data-1p-ignore="true" data-lpignore="true" data-bwignore="true" data-form-type="other" style="display: none;">
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">Your name</span>
-            <input data-cn-field="name" required="" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
+            <input data-cn-field="name" name="name" autocomplete="name" maxlength="100" required="required" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
           </label>
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">Business name and what you do</span>
-            <input data-cn-field="business" required="" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
+            <input data-cn-field="business" name="business" autocomplete="organization" maxlength="300" required="required" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
           </label>
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">Email address or WhatsApp number</span>
-            <input data-cn-field="contact" required="" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
+            <input data-cn-field="contact" name="contact" autocomplete="email" maxlength="254" required="required" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
           </label>
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">Website or social media link</span>
-            <input data-cn-field="link" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
+            <input data-cn-field="link" name="link" autocomplete="url" maxlength="300" type="text" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;" />
           </label>
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">What would you like help with?</span>
-            <textarea data-cn-field="help" required="" rows="4" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%; resize: vertical;" style-focus="border-bottom-color: #A9C7FA;"></textarea>
+            <textarea data-cn-field="help" name="help" autocomplete="off" maxlength="4000" required="required" rows="4" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%; resize: vertical;" style-focus="border-bottom-color: #A9C7FA;"></textarea>
           </label>
           <label style="display: flex; flex-direction: column; gap: 7px;">
             <span style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.16em; text-transform: uppercase; color: rgba(247,244,237,0.62);">Preferred consultation format</span>
-            <select data-cn-field="format" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;">
+            <select data-cn-field="format" name="format" autocomplete="off" style="font-family: Archivo, sans-serif; font-size: 16px; padding: 12px 0; border: 0; border-bottom: 1px solid rgba(247,244,237,0.34); background: transparent; color: #F7F4ED; outline: none; width: 100%;" style-focus="border-bottom-color: #A9C7FA;">
               <option style="color: #0A0D14;">Online</option>
               <option style="color: #0A0D14;">In person, subject to availability</option>
             </select>
           </label>
-          <button type="submit" data-cn-submit="" data-magnetic="" data-cursor="SEND" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; background: #F7F4ED; color: #0A0D14; border: 0; padding: 16px 24px; cursor: pointer; margin-top: 4px; border-radius: 2px;" style-hover="background: #A9C7FA;">{{ submitLabel }}</button>
-          <span data-cn-note="" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: rgba(247,244,237,0.52);">{{ formNote }}</span>
+          <button type="submit" disabled="{{ sending }}" data-cn-submit="" data-magnetic="" data-cursor="SEND" style="font-family: 'IBM Plex Mono', monospace; font-size: 12px; letter-spacing: 0.14em; text-transform: uppercase; background: #F7F4ED; color: #0A0D14; border: 0; padding: 16px 24px; cursor: pointer; margin-top: 4px; border-radius: 2px;" style-hover="background: #A9C7FA;">{{ submitLabel }}</button>
+          <span data-cn-note="" role="status" style="font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: {{ noteColor }};">{{ formNote }}</span>
         </form>
         </div>
       </div>
@@ -282,7 +284,30 @@
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props="{&quot;motionIntensity&quot;:{&quot;editor&quot;:&quot;range&quot;,&quot;default&quot;:0.85,&quot;min&quot;:0,&quot;max&quot;:1.5,&quot;step&quot;:0.1,&quot;tsType&quot;:&quot;number&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;greetingBubble&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;},&quot;enableCursor&quot;:{&quot;editor&quot;:&quot;boolean&quot;,&quot;default&quot;:true,&quot;tsType&quot;:&quot;boolean&quot;,&quot;section&quot;:&quot;Motion&quot;}}">
 class Component extends DCLogic {
-  state = { sent: false, who: "", name: "" };
+  state = { sent: false, sending: false, error: "", who: "", name: "" };
+
+  submitEnquiry(form) {
+    if (this._request) return this._request;
+    const field = (k) => form.querySelector('[data-cn-field="' + k + '"]');
+    const fields = {};
+    ["name", "business", "contact", "link", "help", "format"].forEach((k) => { fields[k] = field(k) ? field(k).value : ""; });
+    const trap = form.elements.od_check;
+    this.setState({ sending: true, sent: false, error: "" });
+    const request = window.ODForms
+      ? window.ODForms.send("consultation", fields, trap ? trap.value : "")
+      : Promise.resolve({ ok: false, error: "Sorry, your message could not be sent. Please reload the page and try again." });
+    this._request = request.then((result) => {
+      this._request = null;
+      if (result.ok) {
+        form.reset();
+        this.setState({ sending: false, sent: true, name: fields.name.trim() });
+      } else {
+        this.setState({ sending: false, error: result.error }, () => { if (result.field && field(result.field)) field(result.field).focus(); });
+      }
+      return result;
+    });
+    return this._request;
+  }
 
   componentDidMount() {
     this.initMotion();
@@ -624,16 +649,22 @@ class Component extends DCLogic {
       { k: "contact", q: "And the best email or WhatsApp number?" }
     ];
     let step = 0;
+    let unclear = false;
     const field = (k) => form.querySelector('[data-cn-field="' + k + '"]');
+    const esc = (v) => String(v).replace(/[&<>"']/g, (c) => "&#" + c.charCodeAt(0) + ";");
     const render = () => {
       chat.innerHTML = '<div style="display:flex;flex-direction:column;gap:12px">' +
         '<div style="height:3px;background:rgba(247,244,237,.2);border-radius:999px;overflow:hidden"><span style="display:block;height:100%;width:' + Math.round((step / qs.length) * 100) + '%;background:#A9C7FA;transition:width 420ms cubic-bezier(.16,1,.3,1)"></span></div>' +
         qs.slice(0, step + 1).map((item, i) => {
           const answered = i < step;
           const val = answered ? (field(item.k) ? field(item.k).value : "") : "";
-          return '<div style="align-self:flex-start;max-width:85%;background:rgba(247,244,237,.1);border:1px solid rgba(247,244,237,.18);padding:11px 14px;border-radius:13px 13px 13px 3px;font-size:14px;line-height:1.45">' + (i === 1 && field("name") && field("name").value ? "Nice to meet you, " + field("name").value + ". What do you do?" : item.q) + "</div>" +
-            (answered && val ? '<div style="align-self:flex-end;max-width:85%;background:#3A4FC4;color:#fff;padding:11px 14px;border-radius:13px 13px 3px 13px;font-size:14px;line-height:1.45">' + val + "</div>" : "");
+          return '<div style="align-self:flex-start;max-width:85%;background:rgba(247,244,237,.1);border:1px solid rgba(247,244,237,.18);padding:11px 14px;border-radius:13px 13px 13px 3px;font-size:14px;line-height:1.45">' + (i === 1 && field("name") && field("name").value ? "Nice to meet you, " + esc(field("name").value) + ". What do you do?" : item.q) + "</div>" +
+            (answered && val ? '<div style="align-self:flex-end;max-width:85%;background:#3A4FC4;color:#fff;padding:11px 14px;border-radius:13px 13px 3px 13px;font-size:14px;line-height:1.45">' + esc(val) + "</div>" : "");
         }).join("") +
+        (unclear
+          ? '<div role="alert" style="align-self:flex-start;max-width:85%;background:rgba(247,244,237,.1);border:1px solid rgba(247,244,237,.18);padding:11px 14px;border-radius:13px 13px 13px 3px;font-size:14px;line-height:1.45">Just to check, would you like to meet online or in person?</div>' +
+            '<div style="display:flex;gap:8px;flex-wrap:wrap">' + ["Online", "In person, subject to availability"].map((o) => '<button type="button" data-chatformat="' + o + '" style="' + mono + 'font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:transparent;color:#F7F4ED;border:1px solid rgba(247,244,237,.34);border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer">' + o + "</button>").join("") + "</div>"
+          : "") +
         (step < qs.length
           ? '<div style="display:flex;gap:8px;align-items:center;margin-top:4px"><input data-chatin type="text" aria-label="' + qs[step].q + '" style="flex:1;font-family:Archivo,sans-serif;font-size:16px;padding:12px 0;border:0;border-bottom:1px solid rgba(247,244,237,.34);background:transparent;color:#F7F4ED;outline:none"><button type="button" data-chatnext style="' + mono + 'font-size:10px;letter-spacing:.14em;text-transform:uppercase;background:#F7F4ED;color:#0A0D14;border:0;border-radius:999px;padding:0 16px;min-height:44px;cursor:pointer">Send</button></div>'
           : '<button type="button" data-chatdone style="' + mono + 'font-size:12px;letter-spacing:.14em;text-transform:uppercase;background:#F7F4ED;color:#0A0D14;border:0;padding:16px 24px;border-radius:2px;cursor:pointer;margin-top:6px">Request a Consultation</button>') +
@@ -644,7 +675,13 @@ class Component extends DCLogic {
         inp.focus({ preventScroll: true });
         const go = () => {
           const f = field(qs[step].k);
-          if (f) { f.value = inp.value; f.dispatchEvent(new Event("input", { bubbles: true })); }
+          let answer = inp.value;
+          if (qs[step].k === "format") {
+            answer = window.ODForms ? window.ODForms.consultationFormat(answer) : "";
+            if (!answer) { unclear = true; render(); return; }
+          }
+          unclear = false;
+          if (f) { f.value = answer; f.dispatchEvent(new Event("input", { bubbles: true })); }
           if (qs[step].k === "name") this.setState({ name: inp.value });
           step++;
           render();
@@ -652,8 +689,42 @@ class Component extends DCLogic {
         next.addEventListener("click", go);
         inp.addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); go(); } });
       }
+      chat.querySelectorAll("[data-chatformat]").forEach((b) => b.addEventListener("click", () => {
+        const f = field("format");
+        f.value = b.getAttribute("data-chatformat");
+        f.dispatchEvent(new Event("input", { bubbles: true }));
+        unclear = false;
+        step++;
+        render();
+      }));
       const done = chat.querySelector("[data-chatdone]");
-      if (done) done.addEventListener("click", () => { this.setState({ sent: true }); });
+      if (done) done.addEventListener("click", () => {
+        /* Missing or invalid answers: show the classic form, where they can be fixed. */
+        if (!form.checkValidity()) { toggle.click(); form.reportValidity(); return; }
+        done.disabled = true;
+        done.textContent = "Sending…";
+        let note = chat.querySelector("[data-chaterror]");
+        if (note) note.textContent = "";
+        this.submitEnquiry(form).then((result) => {
+          if (result.ok) {
+            step = 0;
+            done.textContent = "Thanks. I'll be in touch.";
+            return;
+          }
+          done.disabled = false;
+          done.textContent = "Request a Consultation";
+          /* A problem with one answer: fix it in the classic form, which keeps every answer. */
+          if (result.field && field(result.field)) { toggle.click(); field(result.field).focus(); return; }
+          if (!note) {
+            note = document.createElement("div");
+            note.setAttribute("data-chaterror", "");
+            note.setAttribute("role", "alert");
+            note.style.cssText = "color:#FFB4AB;font-size:14px;line-height:1.45";
+            done.after(note);
+          }
+          note.textContent = result.error;
+        });
+      });
     };
     toggle.addEventListener("click", () => {
       const on = chat.style.display === "none";
@@ -726,15 +797,19 @@ class Component extends DCLogic {
     const audienceList = ["Restaurants", "Cafés", "Clinics", "Hospitality businesses", "Personal brands", "Start-ups", "Local service providers"];
 
     return {
-      submitLabel: this.state.sent
+      submitLabel: this.state.sending
+        ? "Sending…"
+        : this.state.sent
         ? "Thanks" + (this.state.name ? ", " + this.state.name : "") + ". I'll get back to you to arrange a suitable time."
         : "Request a Consultation",
-      formNote: this.state.sent && who ? "Looking forward to talking " + who.toLowerCase() + "." : "I'll get back to you to arrange a suitable time.",
+      sending: this.state.sending,
+      noteColor: this.state.error ? "#FFB4AB" : "rgba(247,244,237,0.52)",
+      onEdit: () => { if (this.state.sent || this.state.error) this.setState({ sent: false, error: "" }); },
+      formNote: this.state.error ? this.state.error : this.state.sent && who ? "Looking forward to talking " + who.toLowerCase() + "." : "I'll get back to you to arrange a suitable time.",
       pickedLine: who ? lines[who] : "",
       onSubmit: (e) => {
         e.preventDefault();
-        const n = document.querySelector('[data-cn-field="name"]');
-        this.setState({ sent: true, name: n ? n.value : this.state.name });
+        this.submitEnquiry(e.target);
       },
       facts: [
         { k: "Duration", v: "60 minutes" },
