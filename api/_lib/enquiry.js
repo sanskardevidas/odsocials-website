@@ -71,25 +71,30 @@ function clean(value, multiline) {
   return text.trim();
 }
 
+/* key and reason come from our own tables, so they are safe to log. */
+function invalid(field, reason, error) {
+  return { error, field: field.key, reason };
+}
+
 function validate(formType, input) {
   const form = Object.prototype.hasOwnProperty.call(FORMS, formType) ? FORMS[formType] : null;
-  if (!form) return { error: "This form could not be recognised." };
+  if (!form) return { error: "This form could not be recognised.", reason: "unknown-form" };
   const fields = input && typeof input === "object" ? input : {};
   const values = {};
   for (const field of form.fields) {
     const raw = fields[field.key];
-    if (raw !== undefined && typeof raw !== "string") return { error: "Please check: " + field.label + "." };
+    if (raw !== undefined && typeof raw !== "string") return invalid(field, "wrong-type", "Please check: " + field.label + ".");
     const value = clean(raw || "", field.multiline);
     if (!value) {
-      if (field.required) return { error: "Please fill in: " + field.label + "." };
+      if (field.required) return invalid(field, "missing", "Please fill in: " + field.label + ".");
       values[field.key] = "";
       continue;
     }
-    if (field.max && value.length > field.max) return { error: field.label + " is too long (" + field.max + " characters maximum)." };
-    if (field.options && !field.options.includes(value)) return { error: "Please choose an option for: " + field.label + "." };
-    if (field.type === "email" && !isEmail(value)) return { error: "Please enter a valid email address." };
+    if (field.max && value.length > field.max) return invalid(field, "too-long", field.label + " is too long (" + field.max + " characters maximum).");
+    if (field.options && !field.options.includes(value)) return invalid(field, "not-an-option", "Please choose an option for: " + field.label + ".");
+    if (field.type === "email" && !isEmail(value)) return invalid(field, "bad-email", "Please enter a valid email address.");
     if (field.type === "contact" && !(value.includes("@") ? isEmail(value) : isPhone(value))) {
-      return { error: "Please enter a valid email address or WhatsApp number." };
+      return invalid(field, "bad-contact", "Please enter a valid email address or WhatsApp number.");
     }
     values[field.key] = value;
   }
@@ -174,47 +179,51 @@ function createHandler({ env, fetchImpl, now = Date.now, log = console.error }) 
       res.setHeader("Cache-Control", "no-store");
       res.end(JSON.stringify(body));
     };
-    const fail = (status, error) => reply(status, { ok: false, error });
+    let context = "";
+    const fail = (status, error, reason, field) => {
+      log("enquiry rejected: reason=" + reason + " status=" + status + context);
+      return reply(status, field ? { ok: false, error, field } : { ok: false, error });
+    };
     const unavailable = "Sorry, your message could not be sent. Please try again, or use the WhatsApp or email links on this page.";
 
     try {
       if (req.method !== "POST") {
         res.setHeader("Allow", "POST");
-        return fail(405, "Method not allowed.");
+        return fail(405, "Method not allowed.", "method");
       }
-      if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return fail(415, unavailable);
-      if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return fail(413, "Your message is too long. Please shorten it.");
+      if (!String(req.headers["content-type"] || "").toLowerCase().startsWith("application/json")) return fail(415, unavailable, "content-type");
+      if (Number(req.headers["content-length"] || 0) > MAX_BODY_BYTES) return fail(413, "Your message is too long. Please shorten it.", "too-large");
 
       /* Host is what the platform routed on. Forwarded-host and body values are ignored. */
       const host = normaliseHost(req.headers.host);
       let origin = "";
       try { origin = normaliseHost(new URL(req.headers.origin).hostname); } catch (e) {}
-      if (!host || origin !== host) return fail(403, unavailable);
+      if (host) context = " host=" + host;
+      if (!host || origin !== host) return fail(403, unavailable, "origin-mismatch");
 
       const ip = req.headers["x-real-ip"] || (req.socket && req.socket.remoteAddress) || "unknown";
-      if (limited(ip)) return fail(429, "Too many attempts. Please wait a few minutes and try again.");
+      if (limited(ip)) return fail(429, "Too many attempts. Please wait a few minutes and try again.", "rate-limit");
 
       let body;
       try {
         body = await readBody(req);
         if (Buffer.byteLength(JSON.stringify(body) || "") > MAX_BODY_BYTES) throw Object.assign(new Error("too large"), { status: 413 });
       } catch (e) {
-        return e.status === 413 ? fail(413, "Your message is too long. Please shorten it.") : fail(400, unavailable);
+        return e.status === 413 ? fail(413, "Your message is too long. Please shorten it.", "too-large") : fail(400, unavailable, "bad-json");
       }
-      if (!body || typeof body !== "object") return fail(400, unavailable);
-      if (body.website) return fail(400, unavailable); /* honeypot */
+      if (!body || typeof body !== "object") return fail(400, unavailable, "bad-body");
+      if (Object.prototype.hasOwnProperty.call(FORMS, body.form)) context += " form=" + body.form;
+      if (body.check) return fail(400, unavailable, "honeypot");
 
       const checked = validate(body.form, body.fields);
-      if (checked.error) return fail(400, checked.error);
+      if (checked.error) return fail(400, checked.error, checked.reason + (checked.field ? " field=" + checked.field : ""), checked.field);
 
       const target = resolveRecipient(env, host);
       if (!target.to) {
-        log("enquiry rejected: " + target.reason + " host=" + host);
-        return fail(target.status, unavailable);
+        return fail(target.status, unavailable, target.reason);
       }
       if (!env.RESEND_API_KEY || !env.ENQUIRY_FROM) {
-        log("enquiry rejected: email-service-not-configured");
-        return fail(503, unavailable);
+        return fail(503, unavailable, "email-service-not-configured");
       }
 
       const claimed = Number(body.submittedAt);
@@ -236,17 +245,16 @@ function createHandler({ env, fetchImpl, now = Date.now, log = console.error }) 
         });
         result = await response.json().catch(() => null);
       } catch (e) {
-        log("enquiry send failed: network " + (e && e.name));
-        return fail(502, unavailable);
+        return fail(502, unavailable, "provider-network-" + (e && e.name));
       }
       if (!response.ok || !result || !result.id) {
-        log("enquiry send failed: status=" + response.status + " type=" + String((result && result.name) || "unknown"));
-        return fail(502, unavailable);
+        const type = String((result && result.name) || "unknown").replace(/[^a-z_]/gi, "").slice(0, 40);
+        return fail(502, unavailable, "provider-" + response.status + "-" + type);
       }
+      log("enquiry accepted by email service: id=" + String(result.id).replace(/[^\w-]/g, "") + context);
       return reply(200, { ok: true });
     } catch (e) {
-      log("enquiry error: " + (e && e.name));
-      return fail(500, unavailable);
+      return fail(500, unavailable, "exception-" + (e && e.name));
     }
   };
 }

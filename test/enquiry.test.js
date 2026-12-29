@@ -120,7 +120,7 @@ test("invalid input is rejected before sending", async () => {
     { form: "consultation", fields: { ...consultation, contact: "call me" } },
     { form: "other" },
     { form: "__proto__" },
-    { extra: { website: "http://spam.example" } }
+    { extra: { check: "http://spam.example" } }
   ];
   for (const options of bad) {
     const r = await call(options);
